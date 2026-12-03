@@ -31,12 +31,12 @@ function client.init()
     slider_state[1], slider_red_value = DEFAULT_R * 255, DEFAULT_R
     slider_state[2], slider_green_value = DEFAULT_G * 255, DEFAULT_G
     slider_state[3], slider_blue_value = DEFAULT_B * 255, DEFAULT_B
-    slider_state[4], slider_radius_value = DEFAULT_RADIUS * 255, DEFAULT_RADIUS
+    slider_state[4], slider_radius_value = DEFAULT_RADIUS * 255 / 2, DEFAULT_RADIUS
     slider_state[5], slider_dither_value = DEFAULT_D * 255, DEFAULT_D
     slider_state[6], slider_a_value = DEFAULT_A * 255, DEFAULT_A
     slider_state[7], slider_dist_value = 25.5, DEFAULT_DIST
 
-    sfx = LoadLoop("sfx/spray-loop.ogg")
+    sfx = LoadLoop("snd/tools/spray-loop.ogg")
 end
 
 function client.tick(dt)
@@ -47,6 +47,8 @@ function client.tick(dt)
     -- DebugPrint(slider_dist/5)
 
     if tool == "rgb_spraycan" then
+        SetToolTransform(Transform(Vec(0.2, -0.2, -.5)))
+
         if InputDown("usetool") and not menu then
             local maxDist = slider_dist_value
 
@@ -75,8 +77,11 @@ function client.tick(dt)
         if InputPressed("rmb") then
             menu = not menu
         end
+        
 
         -- DebugPrint(menu)
+    else
+        menu = false
     end
 end
 
@@ -152,7 +157,7 @@ function client.draw(dt)
                             UiTranslate(0, 20)
                             
                             UiPush() -- Slider: radius
-                                slider_radius_value = slider(0, 1, 255, true, _, slider_image, 4)
+                                slider_radius_value = slider(0, 2, 255, true, _, slider_image, 4)
                             UiPop()
 
                             UiTranslate(0, 20)
@@ -193,12 +198,12 @@ function client.draw(dt)
 end
 
 function server.init()
-    RegisterTool("rgb_spraycan", "RGB Spraycan")
-    SetBool("game.tool.rgb_spraycan.enabled", true, "/vox/spraycan.vox")
+    RegisterTool("rgb_spraycan", "RGB Spraycan", "prefab/tool/spraycan.xml")
+    -- SetBool("game.tool.rgb_spraycan.enabled", true)
 end
 
 function server.tick(dt)
-
+    SetToolEnabled("rgb_spraycan", true)
 end
 
 function server.mark(spot, radius, r, g, b, a, dither)
