@@ -7,9 +7,12 @@
 #include "scripts/round.lua"
 #include "scripts/displayPresets.lua"
 #include "scripts/colorPresets.lua"
+#include "scripts/slider.lua"
 
 local MENU_WIDTH = 400
 local MENU_HEIGHT = 600
+
+local slider_image = "media/slider.png"
 
 local menu = false
 
@@ -25,13 +28,15 @@ local DEFAULT_DIST = 5
 
 
 function client.init()
-    slider_red, slider_red_value = DEFAULT_R * 255, DEFAULT_R
-    slider_green, slider_green_value = DEFAULT_G * 255, DEFAULT_G
-    slider_blue, slider_blue_value = DEFAULT_B * 255, DEFAULT_B
-    slider_radius, slider_radius_value = DEFAULT_RADIUS * 255, DEFAULT_RADIUS
-    slider_dither, slider_dither_value = DEFAULT_D * 255, DEFAULT_D
-    slider_a, slider_a_value = DEFAULT_A * 255, DEFAULT_A
-    slider_dist, slider_dist_value = 25.5, DEFAULT_DIST
+    slider_state[1], slider_red_value = DEFAULT_R * 255, DEFAULT_R
+    slider_state[2], slider_green_value = DEFAULT_G * 255, DEFAULT_G
+    slider_state[3], slider_blue_value = DEFAULT_B * 255, DEFAULT_B
+    slider_state[4], slider_radius_value = DEFAULT_RADIUS * 255, DEFAULT_RADIUS
+    slider_state[5], slider_dither_value = DEFAULT_D * 255, DEFAULT_D
+    slider_state[6], slider_a_value = DEFAULT_A * 255, DEFAULT_A
+    slider_state[7], slider_dist_value = 25.5, DEFAULT_DIST
+
+    sfx = LoadLoop("sfx/spray-loop.ogg")
 end
 
 function client.tick(dt)
@@ -58,9 +63,13 @@ function client.tick(dt)
             local d = slider_dither_value
 
             -- DebugPrint(slider_a_value)
+            -- DebugPrint(d)
+
             if raycast then
                 ServerCall("server.mark", hitPosition, radius, r, g, b, a, d)
+                PlayLoop(sfx, origin)
             end
+
         end
 
         if InputPressed("rmb") then
@@ -69,7 +78,6 @@ function client.tick(dt)
 
         -- DebugPrint(menu)
     end
-
 end
 
 function client.draw(dt)
@@ -101,76 +109,35 @@ function client.draw(dt)
                             UiTranslate(0, 50)
                             UiText("Custom color")
 
-                            UiPush() -- Slider: red
-                                local slider_red_x_axis = 255
+                            UiTranslate(0, 40)
 
-                                UiTranslate(0, 30)
-
-                                UiRect(slider_red_x_axis, 2)
-
-                                UiTranslate(-slider_red_x_axis/2, 0)
-
-                                slider_red = UiSlider("media/slider.png", "x", slider_red, 0, slider_red_x_axis)
-                                slider_red_value = slider_red / slider_red_x_axis
-
-                                UiTranslate(-25, 0)
-                                UiText("R")
-                                UiTranslate(slider_red_x_axis + 50, 0)
-                                UiText(round(slider_red_value, 2))
+                            UiPush() -- Sliders
+                                slider_red_value = slider(0, 1, 255, true, "R", slider_image, 1)
                             UiPop()
 
-                            UiTranslate(0, 30)
+                            UiTranslate(0, 40)
 
-                            UiPush() -- Slider: green
-                                local slider_green_x_axis = 255
-
-                                UiTranslate(0, 30)
-
-                                UiRect(slider_green_x_axis, 2)
-
-                                UiTranslate(-slider_green_x_axis/2, 0)
-
-                                slider_green = UiSlider("media/slider.png", "x", slider_green, 0, slider_green_x_axis)
-                                slider_green_value = slider_green / slider_green_x_axis
-
-                                UiTranslate(-25, 0)
-                                UiText("G")
-                                UiTranslate(slider_green_x_axis + 50, 0)
-                                UiText(round(slider_green_value, 2))
+                            UiPush()
+                                slider_green_value = slider(0, 1, 255, true, "G", slider_image, 2)
                             UiPop()
 
-                            UiTranslate(0, 30)
+                            UiTranslate(0, 40)
 
-                            UiPush() -- Slider: blue
-                                local slider_blue_x_axis = 255
-
-                                UiTranslate(0, 30)
-
-                                UiRect(slider_blue_x_axis, 2)
-
-                                UiTranslate(-slider_blue_x_axis/2, 0)
-
-                                slider_blue = UiSlider("media/slider.png", "x", slider_blue, 0, slider_blue_x_axis)
-                                slider_blue_value = slider_blue / slider_blue_x_axis
-
-                                UiTranslate(-25, 0)
-                                UiText("B")
-                                UiTranslate(slider_blue_x_axis + 50, 0)
-                                UiText(round(slider_blue_value, 2))
+                            UiPush()
+                                slider_blue_value = slider(0, 1, 255, true, "B", slider_image, 3)
                             UiPop()
 
                             UiPush() -- Color preview
-
-                                UiTranslate(0, 100)
+                                UiTranslate(0, 50)
                                 UiColor(slider_red_value, slider_green_value, slider_blue_value)
 
-                                UiRect(300, 80)
+                                UiRect(300, 50)
                             UiPop()
 
                         UiPop()
 
                         UiPush()
-                            UiTranslate(0, 270)
+                            UiTranslate(0, 260)
                             UiText("Presets")
 
                             UiPush()
@@ -181,83 +148,42 @@ function client.draw(dt)
                             UiTranslate(0, 200)
 
                             UiText("Radius: ")
+
+                            UiTranslate(0, 20)
                             
                             UiPush() -- Slider: radius
-                                local slider_radius_x_axis = 255
-
-                                UiTranslate(0, 20)
-
-                                UiRect(slider_radius_x_axis, 2)
-
-                                UiTranslate(-slider_radius_x_axis/2, 0)
-
-                                slider_radius = UiSlider("media/slider.png", "x", slider_radius, 0, slider_radius_x_axis)
-                                slider_radius_value = slider_radius / slider_radius_x_axis
-
-                                UiTranslate(slider_radius_x_axis + 50, 0)
-                                UiText(round(slider_radius_value, 2))
+                                slider_radius_value = slider(0, 1, 255, true, _, slider_image, 4)
                             UiPop()
 
-                            UiTranslate(0, 40)
+                            UiTranslate(0, 20)
 
                             UiText("Dither: ")
 
+                            UiTranslate(0, 20)
+
                             UiPush() -- Slider: dither
-                                local slider_dither_x_axis = 255
-
-                                UiTranslate(0, 20)
-
-                                UiRect(slider_dither_x_axis, 2)
-
-                                UiTranslate(-slider_dither_x_axis/2, 0)
-
-                                slider_dither = UiSlider("media/slider.png", "x", slider_dither, 0, slider_dither_x_axis)
-                                slider_dither_value = slider_dither / slider_dither_x_axis
-
-                                UiTranslate(slider_dither_x_axis + 50, 0)
-                                UiText(round(slider_dither_value, 2))
+                                slider_dither_value = slider(0, 1, 255, true, _, slider_image, 5)
                             UiPop()
 
-                            UiTranslate(0, 40)
+                            UiTranslate(0, 20)
 
                             UiText("Alpha: ")
 
+                            UiTranslate(0, 20)
+
                             UiPush() -- Slider: a
-                                local slider_a_x_axis = 255
-
-                                UiTranslate(0, 20)
-
-                                UiRect(slider_a_x_axis, 2)
-
-                                UiTranslate(-slider_a_x_axis/2, 0)
-
-                                slider_a = UiSlider("media/slider.png", "x", slider_a, 0, slider_a_x_axis)
-                                slider_a_value = slider_a / slider_a_x_axis
-
-                                UiTranslate(slider_a_x_axis + 50, 0)
-                                UiText(round(slider_a_value, 2))
+                                slider_a_value = slider(0, 1, 255, true, _, slider_image, 6)
                             UiPop()
 
-                            UiTranslate(0, 40)
+                            UiTranslate(0, 20)
 
                             UiText("Distance: ")
 
-                            UiPush() -- Slider: a
-                                local slider_dist_x_axis = 255
+                            UiTranslate(0, 20)
 
-                                UiTranslate(0, 20)
-
-                                UiRect(slider_dist_x_axis, 2)
-
-                                UiTranslate(-slider_dist_x_axis/2, 0)
-
-                                slider_dist = UiSlider("media/slider.png", "x", slider_dist, 0, slider_dist_x_axis)
-                                slider_dist_value = slider_dist / slider_dist_x_axis * 50
-
-                                UiTranslate(slider_dist_x_axis + 50, 0)
-                                UiText(round(slider_dist_value, 2))
+                            UiPush() -- Slider: dist
+                                slider_dist_value = slider(0, 50, 255, true, _, slider_image, 7)
                             UiPop()
-
                         UiPop()
                     UiPop()
                 UiPop()
@@ -268,7 +194,7 @@ end
 
 function server.init()
     RegisterTool("rgb_spraycan", "RGB Spraycan")
-    SetBool("game.tool.rgb_spraycan.enabled", true, "/vox/lasergun.vox")
+    SetBool("game.tool.rgb_spraycan.enabled", true, "/vox/spraycan.vox")
 end
 
 function server.tick(dt)

@@ -1,6 +1,10 @@
 ---@diagnostic disable: lowercase-global
 ---@diagnostic disable: undefined-global
 
+local red = 1
+local green = 2
+local blue = 3 
+
 function displayPresets()
 
     local i = 0
@@ -17,9 +21,9 @@ function displayPresets()
         UiRect(x, x)
 
         if UiBlankButton(x,x) then
-            slider_red = v[1] * 255
-            slider_green = v[2] * 255
-            slider_blue = v[3] * 255
+            slider_state[red] = v[red] * 255
+            slider_state[green] = v[green] * 255
+            slider_state[blue] = v[blue] * 255
         end
 
         UiTranslate(y, 0)
